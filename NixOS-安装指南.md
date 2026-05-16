@@ -35,13 +35,13 @@ cfdisk <硬盘，例如/dev/nvme0n1>
 现在创建分区：通过上下方向键移动到你要使用的空闲空间`Free space`，然后左右方向键移动到`New`，回车，把下方的`Partition size`的大小改为`512M`，回车，左右键移动到`Type`，回车，上下键移动到`EFI System`，回车。然后再次通过上下方向键移动到你要使用的空闲空间`Free space`，然后左右方向键移动到`New`，回车，再次回车。记住这两个新建的分区，例如`/dev/nvme0n1p5`和`/dev/nvme0n1p6`。现在通过左右键移动到`Write`的位置，回车，输入`yes`，回车，然后移动到`Quit`的位置，回车。
 现在格式化这两个分区。
 ```bash
-mkfs.fat -F 32 <你创建的第一个分区>
-mkfs.ext4 <你创建的第二个分区>
+mkfs.fat -F 32 -n boot <你创建的第一个分区>
+mkfs.ext4 -L nixos <你创建的第二个分区>
 ```
 挂载。
 ```bash
-mount <你创建的第二个分区> /mnt
-mount --mkdir <你创建的第一个分区> /mnt/boot
+mount -m -L boot /mnt/boot
+mount -L nixos /mnt
 ```
 # 3 设置代理
 ```bash
