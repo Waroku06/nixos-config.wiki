@@ -9,18 +9,7 @@ sudo -i
 ```bash
 nmtui
 ```
-回车。用上下键移动至`Activate a connection`，回车，然后移动至目标网络，回车，输入密码，回车。完成后按`Esc`退出，测试网络是否正常。
-```bash
-ping -c 3 bilibili.com
-```
-确认开启了 `NTP`。
-```bash
-timedatectl
-```
-关注输出里面`NTP service`那一行，如果是`active`则进入下一步，否则输入
-```bash
-timedatectl set-ntp true
-```
+回车。用上下键移动至`Activate a connection`，回车，然后移动至目标网络，回车，输入密码，回车。完成后按两次`Esc`退出。
 # 2 硬盘分区
 查看硬盘分区情况。
 ```bash
