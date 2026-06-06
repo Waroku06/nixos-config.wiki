@@ -16,8 +16,14 @@ sudo sed -i 's|https://cache.nixos.org|https://mirrors.tuna.tsinghua.edu.cn/nix-
 cd /home/waroku06/nixos-config # 用户名请自行调整
 ```
 然后重建系统。我的配置里有两套配置，分别是`nixos06`和`mini06`，前者是我的完整配置，后者只保留了少部分配置。如果你把配置文件里的设备名改成别的了，下面指令里的`nixos06`也需要调整。
+如有必要，请事先设置代理。然后在终端输入
 ```bash
-sudo nixos-rebuild boot --flake .#nixos06 --option substituters "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org/"
+export http_proxy=http://127.0.0.1:7890
+export https_proxy=http://127.0.0.1:7890
+```
+这里注意调整端口。
+```bash
+sudo -E nixos-rebuild boot --flake .#nixos06 --option substituters "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org/"
 ```
 之后重启即可。之后可以查看仓库下的`readme.md`，最下面写了一些自用的手动配置。
 # 手动安装
