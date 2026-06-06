@@ -20,7 +20,7 @@ nixos-install --flake .#nixos06 --option substituters "https://mirrors.tuna.tsin
 ```
 # 手动安装
 本仓库使用[`disko`](https://github.com/nix-community/disko)进行声明式硬盘分区，并借助[`preservation`](https://github.com/nix-community/preservation)使 NixOS 系统维持“无记忆”状态。**这种安装方式会擦除整个硬盘的数据**。如果需要默认方式手动安装，请参考 [NixOS 原安装指南](https://github.com/Waroku06/nixos-config/wiki/NixOS-%E5%8E%9F%E5%AE%89%E8%A3%85%E6%8C%87%E5%8D%97)。
-## 1 安装之前
+## 安装之前
 从[清华大学开源软件镜像站](https://mirrors.tuna.tsinghua.edu.cn/nixos-images/)或者其他镜像站下载合适的 Graphical 版本镜像。
 进入 Live 环境，选择 GNOME(LTS)，关闭默认弹出的安装程序。
 因为安装系统频繁用到`root`权限，每次打开终端时输入
