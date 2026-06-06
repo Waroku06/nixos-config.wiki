@@ -17,9 +17,9 @@ cd /home/waroku06/nixos-config # 用户名请自行调整
 ```
 然后重建系统。我的配置里有两套配置，分别是`nixos06`和`mini06`，前者是我的完整配置，后者只保留了少部分配置。如果你把配置文件里的设备名改成别的了，下面指令里的`nixos06`也需要调整。
 ```bash
-nixos-install --flake .#nixos06 --option substituters "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org/"
+sudo nixos-rebuild boot --flake .#nixos06 --option substituters "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org/"
 ```
-重建系统后查看仓库下的`readme.md`，最下面写了一些自用的手动配置。
+之后重启即可。之后可以查看仓库下的`readme.md`，最下面写了一些自用的手动配置。
 # 手动安装
 本仓库使用[`disko`](https://github.com/nix-community/disko)进行声明式硬盘分区，并借助[`preservation`](https://github.com/nix-community/preservation)使 NixOS 系统维持“无记忆”状态。**这种安装方式会擦除整个硬盘的数据**。如果需要默认方式手动安装，请参考 [NixOS 原安装指南](https://github.com/Waroku06/nixos-config/wiki/NixOS-%E5%8E%9F%E5%AE%89%E8%A3%85%E6%8C%87%E5%8D%97)。
 ## 安装之前
