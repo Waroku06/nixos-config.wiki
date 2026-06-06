@@ -1,5 +1,26 @@
-本仓库使用[`disko`](https://github.com/nix-community/disko)进行声明式硬盘分区，并借助[`preservation`](https://github.com/nix-community/preservation)使 NixOS 系统维持“无记忆”状态。**这种安装方式会擦除整个硬盘的数据**。如果需要默认方式安装，请参考 [NixOS 原安装指南](https://github.com/Waroku06/nixos-config/wiki/NixOS-%E5%8E%9F%E5%AE%89%E8%A3%85%E6%8C%87%E5%8D%97)。
-# 1 安装之前
+# 图形化安装
+从[清华大学开源软件镜像站](https://mirrors.tuna.tsinghua.edu.cn/nixos-images/)或者其他镜像站下载合适的 Graphical 版本镜像。
+进入 Live 环境，选择 GNOME(LTS)，使用安装程序安装 NixOS。这种安装方法会保持默认配置，如果需要我的配置则需要在安装系统之后。由于安装程序对国内网络不友好，可以事先打开终端运行这段命令再安装。
+```bash
+sudo sed -i 's|https://cache.nixos.org|https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org|g' /etc/nix/nix.conf
+```
+安装完成后重启。
+
+如果要应用我的配置，则需要逐一进入我所有配置文件，查找所有的`TODO`文本，照我的话把所有的事情做一遍，以保证这个配置文件适合你，记得保存，不要错误操作。如果你遵循此指南，那么你不使用[`disko`](https://github.com/nix-community/disko)，需要按指示注释掉相关内容。
+
+提示：你系统的`hardware-configuration.nix`在`/etc/nixos`里。
+
+我推荐读者把`nixos-config/`文件夹放在`/home/waroku06/`里，如果你刚才在配置文件里把`waroku06`改成别的名字了，就放在`/home/<你的名字>`里。如果你清楚自己在做什么也可以把它放到别的地方，不过记得调整`/modules/features/programs/nh.nix`里设定的路径。
+```bash
+cd /home/waroku06/nixos-config # 用户名请自行调整
+```
+然后重建系统。我的配置里有两套配置，分别是`nixos06`和`mini06`，前者是我的完整配置，后者只保留了少部分配置。如果你把配置文件里的设备名改成别的了，下面指令里的`nixos06`也需要调整。
+```bash
+nixos-install --flake .#nixos06 --option substituters "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org/"
+```
+# 手动安装
+本仓库使用[`disko`](https://github.com/nix-community/disko)进行声明式硬盘分区，并借助[`preservation`](https://github.com/nix-community/preservation)使 NixOS 系统维持“无记忆”状态。**这种安装方式会擦除整个硬盘的数据**。如果需要默认方式手动安装，请参考 [NixOS 原安装指南](https://github.com/Waroku06/nixos-config/wiki/NixOS-%E5%8E%9F%E5%AE%89%E8%A3%85%E6%8C%87%E5%8D%97)。
+## 1 安装之前
 从[清华大学开源软件镜像站](https://mirrors.tuna.tsinghua.edu.cn/nixos-images/)或者其他镜像站下载合适的 Graphical 版本镜像。
 进入 Live 环境，选择 GNOME(LTS)，关闭默认弹出的安装程序。
 因为安装系统频繁用到`root`权限，每次打开终端时输入
@@ -18,7 +39,7 @@ export http_proxy=http://127.0.0.1:7890
 export https_proxy=http://127.0.0.1:7890
 ```
 这里注意调整端口。
-# 2 安装系统
+## 正式安装
 查看硬盘分区情况。
 ```bash
 lsblk -pf
