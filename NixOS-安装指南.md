@@ -1,3 +1,4 @@
+本指南分为**图形化安装**与**手动安装**两部分。图形化安装也许更简单；如果想要让 NixOS 独占一块硬盘，个人强烈建议采用手动安装。
 # 图形化安装
 从[清华大学开源软件镜像站](https://mirrors.tuna.tsinghua.edu.cn/nixos-images/)或者其他镜像站下载合适的 Graphical 版本镜像。
 进入 Live 环境，选择 GNOME(LTS)，使用安装程序安装 NixOS。这种安装方法会保持默认配置，如果需要我的配置则需要在安装系统之后。由于安装程序对国内网络不友好，可以事先打开终端运行这段命令再安装。
@@ -6,7 +7,7 @@ sudo sed -i 's|https://cache.nixos.org|https://mirrors.tuna.tsinghua.edu.cn/nix-
 ```
 安装完成后重启。
 
-如果要应用我的配置，则需要逐一进入我所有配置文件，查找所有的`TODO`文本，照我的话把所有的事情做一遍，以保证这个配置文件适合你，记得保存，不要错误操作。如果你遵循此指南，那么你不使用[`disko`](https://github.com/nix-community/disko)，需要按指示注释掉相关内容。
+如果要应用我的配置，则需要逐一进入我所有配置文件，查找所有的`TODO`文本，照我的话把所有的事情做一遍，以保证这个配置文件适合你，记得保存，不要错误操作。**你需要禁用[`disko`](https://github.com/nix-community/disko)与[`preservation`](https://github.com/nix-community/preservation)，请按指示注释掉相关内容**。
 
 提示：你系统的`hardware-configuration.nix`在`/etc/nixos`里。
 
@@ -18,6 +19,7 @@ cd /home/waroku06/nixos-config # 用户名请自行调整
 ```bash
 nixos-install --flake .#nixos06 --option substituters "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org/"
 ```
+重建系统后查看仓库下的`readme.md`，最下面写了一些自用的手动配置。
 # 手动安装
 本仓库使用[`disko`](https://github.com/nix-community/disko)进行声明式硬盘分区，并借助[`preservation`](https://github.com/nix-community/preservation)使 NixOS 系统维持“无记忆”状态。**这种安装方式会擦除整个硬盘的数据**。如果需要默认方式手动安装，请参考 [NixOS 原安装指南](https://github.com/Waroku06/nixos-config/wiki/NixOS-%E5%8E%9F%E5%AE%89%E8%A3%85%E6%8C%87%E5%8D%97)。
 ## 安装之前
@@ -74,4 +76,4 @@ cp ~/nixos-config/* /mnt/etc/nixos
 ```bash
 mkpasswd -m yescrypt > /mnt/passwd
 ```
-之后重启，进入系统后查看仓库下的`readme.md`，最下面写了一些自用的手动配置。 如果你没有禁用`preservation`，需要根据自己的需要在`/module/features/system/preservation.nix`里声明文件夹与文件，不在`/boot`或`/nix`或`/persist`下且未被声明的文件会在系统重启之后消失。至此安装完毕。
+之后重启，进入系统后查看仓库下的`readme.md`，最下面写了一些自用的手动配置。 如果你没有禁用`preservation`模块，需要根据自己的需要在`/module/features/system/preservation.nix`里声明文件夹与文件，不在`/boot`或`/nix`或`/persist`下且未被声明的文件会在系统重启之后消失。至此安装完毕。
