@@ -75,7 +75,7 @@ mount -o subvol=persist /dev/nvme0n1p4 /mnt
 ```
 复制配置文件。
 ```bash
-cp ~/nixos-config/* /mnt/etc/nixos
+cp -r ~/nixos-config/* /mnt/etc/nixos
 ```
 如果有需要，也把别的需要保存的文件放在这里面。
 设置密码，密码将会保存到`/persist/passwd`中。由于这是加密的，你仍需记住密码。
