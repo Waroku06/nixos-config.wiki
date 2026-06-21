@@ -1,4 +1,4 @@
-本指南分为**图形化安装**与**手动安装**两部分。图形化安装也许更简单；如果想要让 NixOS 独占一块硬盘，个人强烈建议采用手动安装。
+本指南分为**图形化安装**与**手动安装**两部分。图形化安装也许更简单；如果想要让 NixOS 独占一块硬盘，个人建议采用手动安装。
 # 图形化安装
 从[清华大学开源软件镜像站](https://mirrors.tuna.tsinghua.edu.cn/nixos-images/)或者其他镜像站下载合适的 Graphical 版本镜像。
 进入 Live 环境，选择 GNOME(LTS)，使用安装程序安装 NixOS。这种安装方法会保持默认配置，如果需要我的配置则需要在安装系统之后。由于安装程序对国内网络不友好，可以事先打开终端运行这段命令再安装。
@@ -36,28 +36,23 @@ sudo -E nixos-rebuild boot --flake .#nixos06 --option substituters "https://mirr
 sudo su
 ```
 进入 root 环境，之后所有命令都默认在此环境进行。
-如果你进入了 Plasma 桌面，需要用终端联网，图形化的联网工具可能失败。
-```bash
-nmtui
-```
-回车。用上下键移动至`Activate a connection`，回车，然后移动至目标网络，回车，输入密码，回车。完成后按两次`Esc`退出。
-如有必要，请设置代理。
+如果需要在终端里使用代理，请输入
 ```bash
 export http_proxy=http://127.0.0.1:7890
 export https_proxy=http://127.0.0.1:7890
 ```
-这里注意调整端口。
+注意调整端口。
 ## 正式安装
 查看硬盘分区情况。
 ```bash
-lsblk -pf
+lsblk -p
 ```
 确认你要把系统安装在哪一个硬盘里，如果不确定，可以通过
 ```bash
 cfdisk <硬盘，例如/dev/nvme0n1>
 ```
 来进一步确认。如果出现了`Select label type`，选择`gpt`。需要特别留意`Size`与`Type`。如果不是你想要的硬盘，通过左右方向键移动到`Quit`的位置，回车，然后重复此流程直到找到你的目标硬盘为止。记住你要使用的硬盘名字，例如`/dev/nvme0n1`。
-克隆我的配置仓库。然后创建另一个文件夹，进入里面生成配置文件。
+克隆我的配置仓库。然后创建另一个文件夹（如这里的`nixos`），进入里面生成配置文件。
 ```bash
 mkdir nixos && cd nixos && nixos-generate-config --no-filesystems --dir .
 ```
@@ -80,6 +75,6 @@ cp -r ~/nixos-config/* /mnt/etc/nixos
 如果有需要，也把别的需要保存的文件放在这里面。
 设置密码，密码将会保存到`/persist/passwd`中。由于这是加密的，你仍需记住密码。
 ```bash
-mkpasswd -m yescrypt > /mnt/passwd
+mkpasswd > /mnt/passwd
 ```
 之后重启，进入系统后查看仓库下的`readme.md`，最下面写了一些自用的手动配置。 如果你没有禁用`preservation`模块，需要根据自己的需要在`/module/features/system/preservation.nix`里声明文件夹与文件，不在`/boot`或`/nix`或`/persist`下且未被声明的文件会在系统重启之后消失。至此安装完毕。
