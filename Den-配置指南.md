@@ -526,6 +526,8 @@ den.default.includes = [
 
 如果你喜欢，简写里所有的 `/` 都可以改成 `.`，如 `<yyy.zzz>`.
 
+注意：如果同时存在 `den.aspects.yyy` 与 `den.ful.yyy.rrr`，那么 `<yyy/rrr>` 不会指向 `den.ful.yyy.rrr`，而是指向了 `den.aspects.yyy._.rrr`. 如果此时 `yyy` 这个 `aspect` 没有 `rrr` 这个子 `aspect`，则会报错。
+
 使用例：
 ```nix
 # 原写法
