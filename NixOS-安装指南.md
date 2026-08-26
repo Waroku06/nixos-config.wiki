@@ -1,5 +1,3 @@
-**【重要】本页面已过时，待更新。**
-
 本指南分为**图形化安装**与**手动安装**两部分。图形化安装也许更简单；如果想要让 NixOS 独占一块硬盘，个人建议采用手动安装。
 # 图形化安装
 从[清华大学开源软件镜像站](https://mirrors.tuna.tsinghua.edu.cn/nixos-images/)或者其他镜像站下载合适的 Graphical 版本镜像。
@@ -9,25 +7,25 @@ sudo sed -i 's|https://cache.nixos.org|https://mirrors.tuna.tsinghua.edu.cn/nix-
 ```
 安装完成后重启。
 
-如果要应用我的配置，则需要逐一进入我所有配置文件，查找所有的`TODO`文本，照我的话把所有的事情做一遍，以保证这个配置文件适合你，记得保存，不要错误操作。**你需要禁用[`disko`](https://github.com/nix-community/disko)与[`preservation`](https://github.com/nix-community/preservation)，请按指示注释掉相关内容**。
+如果要应用我的配置，则需要逐一进入我所有配置文件，查找所有的`TODO`文本，照我的话把所有的事情做一遍，以保证这个配置文件适合你，记得保存，不要错误操作。**请勿启用 `impermanent` 模块**。
 
 提示：你系统的`hardware-configuration.nix`在`/etc/nixos`里。
 
-我推荐读者把`nixos-config/`文件夹放在`/home/waroku06/`里，如果你刚才在配置文件里把`waroku06`改成别的名字了，就放在`/home/<你的名字>`里。如果你清楚自己在做什么也可以把它放到别的地方，不过记得调整`/modules/features/programs/nh.nix`里设定的路径。
+推荐读者把`nixos-config/`文件夹放在`$HOME/nixos-config`里，也可以把它放到别的地方，不过记得调整`nh.nix`里设定的路径。
 ```bash
-cd /home/waroku06/nixos-config # 用户名请自行调整
+cd ~/nixos-config # 用户名请自行调整
 ```
-然后重建系统。我的配置里有两套配置，分别是`nixos06`和`mini06`，前者是我的完整配置，后者只保留了少部分配置。如果你把配置文件里的设备名改成别的了，下面指令里的`nixos06`也需要调整。
+然后重建系统。我的配置里有两套配置，分别是`nixos06`和`mini06`，前者是我的完整配置，后者为测试用。如果配置文件里的设备名改成别的了，下面指令里的`nixos06`也需要调整。
 如有必要，请事先设置代理。然后在终端输入
 ```bash
 export http_proxy=http://127.0.0.1:7890
 export https_proxy=http://127.0.0.1:7890
 ```
-这里注意调整端口。
+这里注意调整地址。
 ```bash
 sudo -E nixos-rebuild boot --flake .#nixos06 --option substituters "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org/"
 ```
-之后重启即可。之后可以查看仓库下的`readme.md`，最下面写了一些自用的手动配置。
+之后重启即可。
 # 手动安装
 本仓库使用[`disko`](https://github.com/nix-community/disko)进行声明式硬盘分区，并借助[`preservation`](https://github.com/nix-community/preservation)使 NixOS 系统维持“无记忆”状态。**这种安装方式会擦除整个硬盘的数据**。如果需要默认方式手动安装，请参考 [NixOS 原安装指南](https://github.com/Waroku06/nixos-config/wiki/NixOS-%E5%8E%9F%E5%AE%89%E8%A3%85%E6%8C%87%E5%8D%97)。
 ## 安装之前
@@ -58,15 +56,15 @@ cfdisk <硬盘，例如/dev/nvme0n1>
 ```bash
 mkdir nixos && cd nixos && nixos-generate-config --no-filesystems --dir .
 ```
-需要把生成的`hardware-configuration.nix`内容调整到我的配置文件的`/module/hosts/nixos06/hard.nix`里。逐一进入我所有配置文件，查找所有的`TODO`文本，照我的话把所有的事情做一遍，以保证这个配置文件适合你，记得保存，不要错误操作。
-我的配置里有两套配置，分别是`nixos06`和`mini06`。我们将要使用`disko-install`进行系统安装与硬盘格式化。它会先把配置声明的文件下载到内存中，构建好系统后再格式化硬盘，把所有文件移动到目标硬盘里。所以如果安装失败则不会对硬盘造成影响，同时除非你的电脑内存**非常非常大**，都必须先应用`mini06`的配置，之后再换到`nixos06`。**以下命令将安装系统并且清空目标硬盘数据，请再三确认后执行**。
+逐一进入我所有配置文件，查找所有的`TODO`文本，照我的话把所有的事情做一遍，以保证这个配置文件适合你，记得保存，不要错误操作。
+我的配置里有两套配置，分别是`nixos06`和`mini06`。我们将要使用`disko-install`进行系统安装与硬盘格式化。它会先把配置声明的文件下载到内存中，构建好系统后再格式化硬盘，把所有文件移动到目标硬盘里。所以如果安装失败则不会对硬盘造成影响，同时除非你的电脑内存**非常非常大**，都必须先应用`mini06`的配置，之后再换到`nixos06`。为了方便操作，可以自行为 `mini06` 添加一些配置。**以下命令将安装系统并且清空目标硬盘数据，请再三确认后执行**。
 ```bash
 NIX_CONFIG="substituters = https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org" nix --extra-experimental-features "nix-command flakes" \
   run 'github:nix-community/disko/latest#disko-install' -- \
   --flake .#mini06 \
   --disk main /dev/<目标硬盘，例如nvme0n1> \
 ```
-然后需要把配置文件复制进系统里，并且设置用户密码，**必须设置密码，否则无法登录**。以我的配置为例，将`persist`子卷挂载到`/mnt`，
+完成后，需要把配置文件复制进系统里，并且设置用户密码，**必须设置密码，否则无法登录**。将`persist`子卷挂载到`/mnt`，
 ```bash
 mount -o subvol=persist /dev/nvme0n1p4 /mnt
 ```
@@ -79,4 +77,4 @@ cp -r ~/nixos-config/* /mnt/etc/nixos
 ```bash
 mkpasswd > /mnt/passwd
 ```
-之后重启，进入系统后查看仓库下的`readme.md`，最下面写了一些自用的手动配置。 如果你没有禁用`preservation`模块，需要根据自己的需要在`/module/features/system/preservation.nix`里声明文件夹与文件，不在`/boot`或`/nix`或`/persist`下且未被声明的文件会在系统重启之后消失。至此安装完毕。
+之后重启。根据自己的需要在`impermanent.nix`里声明需要持久保留的文件夹与文件，不在`/boot`或`/nix`或`/persist`下且未被声明的文件会在系统重启之后消失。至此安装完毕。
