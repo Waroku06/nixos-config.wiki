@@ -6,17 +6,12 @@
 sudo su
 ```
 进入 root 环境，之后所有命令都默认在此环境进行。
-如果你进入了 Plasma 桌面，需要用终端联网，图形化的联网工具可能失败。
-```bash
-nmtui
-```
-回车。用上下键移动至`Activate a connection`，回车，然后移动至目标网络，回车，输入密码，回车。完成后按两次`Esc`退出。
 如有必要，请设置代理。
 ```bash
 export http_proxy=http://127.0.0.1:7890
 export https_proxy=http://127.0.0.1:7890
 ```
-这里注意调整端口。
+这里注意调整地址。
 # 2 硬盘分区
 查看硬盘分区情况。
 ```bash
@@ -45,15 +40,15 @@ mount -m -L boot /mnt/boot
 nixos-generate-config --root /mnt
 ```
 
-逐一进入我所有配置文件，查找所有的`TODO`文本，照我的话把所有的事情做一遍，以保证这个配置文件适合你，记得保存，不要错误操作。如果你遵循此指南，那么你不使用[`disko`](https://github.com/nix-community/disko)，需要按指示注释掉相关内容。
+逐一进入我所有配置文件，查找所有的`TODO`文本，照我的话把所有的事情做一遍，以保证这个配置文件适合你，记得保存，不要错误操作。**不要启用 `impermanent` 模块**。
 
 提示：你系统的`hardware-configuration.nix`在`/mnt/etc/nixos`里。
 
-我推荐读者把`nixos-config/`文件夹放在`/mnt/home/waroku06/`里，如果你刚才在配置文件里把`waroku06`改成别的名字了，就放在`/mnt/home/<你的名字>`里。这样，安装系统之后，你的配置文件就直接在家目录里了。如果你清楚自己在做什么也可以把它放到别的地方，不过记得调整`nh.nix`里设定的路径。
+我推荐读者把`nixos-config/`文件夹放在`/mnt/home/waroku06/`里，如果刚才在配置文件里把`waroku06`改成别的名字了，就放在`/mnt/home/<你的名字>`里。也可以把它放到别的地方，不过记得调整`nh.nix`里设定的路径。
 ```bash
 cd /mnt/home/waroku06/nixos-config # 用户名请自行调整
 ```
-然后安装系统。我的配置里有两套配置，分别是`nixos06`和`mini06`，前者是我的完整配置，后者只保留了少部分配置。如果你把配置文件里的设备名改成别的了，下面指令里的`nixos06`也需要调整。
+然后安装系统。我的配置里有两套配置，分别是`nixos06`和`mini06`，前者是我的完整配置，后者是测试用。如果你把配置文件里的设备名改成别的了，下面指令里的`nixos06`也需要调整。
 ```bash
 nixos-install --flake .#nixos06 --option substituters "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org/"
 ```
@@ -61,5 +56,4 @@ nixos-install --flake .#nixos06 --option substituters "https://mirrors.tuna.tsin
 ```
 nixos-enter --root /mnt -c 'passwd waroku06' # 如果你改过用户名，需要调整
 ```
-之后重启，进入系统后查看仓库下的`readme.md`，最下面写了一些自用的手动配置。
-至此安装完毕。
+之后重启。至此安装完毕。
