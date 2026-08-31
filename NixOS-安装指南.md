@@ -57,24 +57,31 @@ cfdisk <硬盘，例如/dev/nvme0n1>
 mkdir nixos && cd nixos && nixos-generate-config --no-filesystems --dir .
 ```
 逐一进入我所有配置文件，查找所有的`TODO`文本，照我的话把所有的事情做一遍，以保证这个配置文件适合你，记得保存，不要错误操作。
-我的配置里有两套配置，分别是`nixos06`和`mini06`。我们将要使用`disko-install`进行系统安装与硬盘格式化。它会先把配置声明的文件下载到内存中，构建好系统后再格式化硬盘，把所有文件移动到目标硬盘里。所以如果安装失败则不会对硬盘造成影响，同时除非你的电脑内存**非常非常大**，都必须先应用`mini06`的配置，之后再换到`nixos06`。为了方便操作，可以自行为 `mini06` 添加一些配置。**以下命令将安装系统并且清空目标硬盘数据，请再三确认后执行**。
+
+我们将要使用`disko`进行硬盘格式化，然后安装我的配置。**以下命令将清空目标硬盘数据，请再三确认后执行**。
 ```bash
-NIX_CONFIG="substituters = https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org" nix --extra-experimental-features "nix-command flakes" \
-  run 'github:nix-community/disko/latest#disko-install' -- \
-  --flake .#mini06 \
-  --disk main /dev/<目标硬盘，例如nvme0n1> \
+sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- \
+  --mode destroy,format,mount \
+  --flake ~/nixos-config#nixos06
 ```
-完成后，需要把配置文件复制进系统里，并且设置用户密码，**必须设置密码，否则无法登录**。将`persist`子卷挂载到`/mnt`，
+然后安装系统。
 ```bash
-mount -o subvol=persist /dev/nvme0n1p4 /mnt
+# 请自行调整镜像源配置
+nixos-install --flake .#nixos06 \
+--option substituters "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store https://cache.nixos.org/" \
+--option trusted-public-keys "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
 ```
+以我的配置为例：完成后，需要把配置文件复制进系统里，并且设置用户密码，**必须设置密码，否则无法登录**。
+
 复制配置文件。
 ```bash
-cp -r ~/nixos-config/* /mnt/etc/nixos
+cp -r ~/nixos-config/* /mnt/persist/etc/nixos
 ```
-如果有需要，也把别的需要保存的文件放在这里面。
+
+如果有需要，也把别的需要保存的文件放在 `/mnt/persist` 里。
+
 设置密码，密码将会保存到`/persist/passwd`中。由于这是加密的，你仍需记住密码。
 ```bash
-mkpasswd > /mnt/passwd
+mkpasswd > /mnt/persist/passwd
 ```
 之后重启。根据自己的需要在`impermanent.nix`里声明需要持久保留的文件夹与文件，不在`/boot`或`/nix`或`/persist`下且未被声明的文件会在系统重启之后消失。至此安装完毕。
