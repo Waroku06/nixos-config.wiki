@@ -1,4 +1,4 @@
-`den` 看上去非常抽象，但它只是设置了太多可选项导致看起来很繁杂而已。为了力求**简明**，本笔记会抛弃很多自由度，比如本笔记会一直使用 `flakes` 与 `home-manager`，即使它们对于 `den` 都不是必需的。另外，我默认读者已经了解 [`Nix` 语言](https://nixos-cn.org/tutorials/lang/)并且知道 [`NixOS & Flakes`](https://nixos-and-flakes.thiscute.world/zh/) 相关的基本知识，不知道的话直接点击跳转然后阅读即可。
+[`den`](https://github.com/denful/den) 看上去非常抽象，但它只是设置了太多可选项导致看起来很繁杂而已。为了力求**简明**，本笔记会抛弃很多自由度，比如本笔记会一直使用 `flakes` 与 `home-manager`，即使它们对于 `den` 都不是必需的。另外，我默认读者已经了解 [`Nix` 语言](https://nixos-cn.org/tutorials/lang/)并且知道 [`NixOS & Flakes`](https://nixos-and-flakes.thiscute.world/zh/) 相关的基本知识，不知道的话直接点击跳转然后阅读即可。
 # 迁移至 `den`
 我们创建一个新的配置文件夹，例如取名 `nix6`，然后进去下载 `den` 的模板：
 ```shell
