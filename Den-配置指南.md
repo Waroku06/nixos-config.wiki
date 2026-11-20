@@ -246,7 +246,7 @@ den.aspects.anko = {
 
 断言：在只引入 `aspects` 的第一、二、三类属性，其他属性始终保持默认的情况下，`den` 会遵循**配置规则**为 `entities` 生成对应的配置，默认的配置规则如下：
 
-*`den.aspects.<host.name>` 与所有的 `den.aspects.<user.name>`（ `user` 是这个 `host` 下的 `user`），是由 `den` 声明的 `host` 的配置。*
+*`den.aspects.<host.name>` 是由 `den` 声明的 `host` 的配置。*
 
 *`den.aspects.<userName>` 是由 `den` 声明的 `user` 或者 `home` 的配置。*
 
@@ -285,91 +285,7 @@ den.aspects.mum = {
 ```
 **注意**，这个特性只适用于 `entity`, 并且如果采用 `nixos = { user, host, ... }: { };` 的写法，不要丢掉那个省略号。如果搞不明白的话，就全加上省略号得了，不犯毛病。
 
-`den` 给每一个 `den.aspects.<entity.name>` 预定了特殊的子 `aspects`, 我们可以把它们当作普通的子 `aspects`，没问题。但是它们自身有额外的配置规则，分俩情况来看：
-
-**情况 1.** `entity` 是 `host`. 此时
-`den.aspects.<host.name>._.to-users` 是该主机上所有用户的配置；
-`den.aspects.<host.name>._.<user.name>` 是该主机上特定用户 `<user.name>` 的配置。
-
-**情况 2.** `entity` 是 `user`. 此时
-`den.aspects.<entity.name>._.to-hosts` 是该用户所在的所有主机的配置；
-`den.aspects.<entity.name>._.<host.name>` 是该用户所在特定主机 `<host.name>` 的配置。
-
-这里没有 `home` 的事，因为独立的 `home-manager` 是读不到 `host` 的。
-
-**配置规则辨析**：依旧按照之前的例子，`den.aspects.chino` 与 `den.aspects.chino._.to-hosts` 都是 `rabbithouse` 的配置。但是，`den.aspects.rabbithouse` 却不是 `chino` 的配置，明明 `den.aspects.rabbithouse._.to-users` 是 `chino` 的配置。可以这样理解：`user` 是寄宿在 `host` 里的，地位不一样。所以 `user` 的东西都是 `host` 的，而 `host` 的东西不是 `user` 的，除非 `host` 自己把它给了 `user`（就是 `to-users`）或者 `user` 自己声称 `host` 的东西是它的（下一节会说）。
-举个例子：
-```nix
-{ den, ... }: {
-  den.hosts.x86_64-linux.rabbithouse.users.chino = { };
-  den.homes.x86_64-linux."chino@rabbithouse" = { };
-  den.homes.x86_64-linux.cocoa = { };
-  # host aspect
-  den.aspects.rabbithouse = {
-    nixos =
-      { pkgs, ... }:
-      {
-        environment.systemPackages = [ pkgs.hello ];
-      };
-    homeManager =
-      { pkgs, ... }:
-      {
-        programs.starship.enable = true;
-      };
-    _.to-users.homeManager =
-      { pkgs, ... }:
-      {
-        programs.fastfetch.enable = true;
-      };
-  };
-  # user aspect
-  den.aspects.chino = {
-    homeManager =
-      { pkgs, ... }:
-      {
-	    home.username = "chino";
-        home.homeDirectory = "/home/chino";
-        programs.nh.enable = true;
-      };
-    nixos = {
-      programs.zsh.enable = true;
-    };
-    _.to-hosts.nixos = { pkgs, ... }: {
-      programs.steam.enable = true;
-    };
-  };
-  den.aspects.cocoa = {
-    includes = [
-      den.aspects.rabbithouse
-    ];
-    homeManager = {
-        home.username = "cocoa";
-        home.homeDirectory = "/home/cocoa";
-    };
-  };
-}
-```
-由此生成的配置是
-```shell
-nix-repl> nixosConfigurations.rabbithouse.config.programs.zsh.enable
-# => true
-nix-repl> nixosConfigurations.rabbithouse.config.programs.steam.enable
-# => true
-nix-repl> nixosConfigurations.rabbithouse.config.home-manager.users.chino.programs.starship.enable
-# => false
-nix-repl> nixosConfigurations.rabbithouse.config.home-manager.users.chino.programs.fastfetch.enable
-# => true
-nix-repl> homeConfigurations."chino@rabbithouse".config.programs.starship.enable
-# => false
-nix-repl> homeConfigurations."chino@rabbithouse".config.programs.fastfetch.enable
-# => false
-nix-repl> homeConfigurations.cocoa.config.programs.starship.enable
-# => true
-nix-repl> homeConfigurations.cocoa.config.programs.fastfetch.enable
-# => false
-nix-repl> homeConfigurations.cocoa.config.programs.nh.enable
-# => false
-```
+`den` 给每一个 den.aspects.<host.name> 预定了如下的特殊的子 `aspects`, 我们可以把它们当作普通的子 `aspects`，没问题。但它们自身有额外的配置规则：`den.aspects.<host.name>._.to-users` 是该主机上所有用户的配置；`den.aspects.<host.name>._.<user.name>` 是该主机上特定用户 <user.name> 的配置。可以形象理解为“主机向用户提供配置”，如果想要“用户向主机提供配置”的配置规则，同样也是非常容易的，只是没有预置，见后文。
 
 为了压缩 `aspects` 的长度与编写难度，`den` 提供了很多的语法糖。语法糖（syntactic sugar）是对语言功能没有影响，但更方便使用的一种语法。了解这些语法糖不会让我们太烧脑，但是很能简化我们的工作。
 # 语法糖
@@ -480,7 +396,18 @@ homeManager.programs.${shell}.enable = true;
 
 `den._.host-aspects`：如果检测到 `user` 并且 `den.aspects.<user.name>` 的全集包含这个 `battery`，则 `den.aspects.<host.name>`（其中 `host` 是 `user` 所在的 `host`）是这个 `user` 的配置。
 
-**注意**：上面这个是一个特殊的 `battery`，特殊在它**不是** `aspect`，这与最开始说的矛盾了。这是 `den` 文档的问题，不是我应该解决的。实际上，它是一个 **`policy`**——一种配置规则，它可以放在 `aspects` 的 `includes` 里。如果 `den` 的配置规则涉及到的 `aspects` 的全集里存在 `policies`，那么这 `policies` 成为额外的配置规则。`policies` 本身的具体用法比较复杂，本笔记不谈。
+`den._.user-aspects`：如果检测到 `host` 并且 `den.aspects.<host.name>` 的全集包含这个 `battery`，则 `den.aspects.<user.name>`（其中 `user` 是 `host` 所包含的任意 `user` 或者该 `battery` 指定的 `user`）是这个 `host` 的配置。例如
+```nix
+den.aspects.granderouedenoel.includes = [
+  den.batteries.user-aspects
+];
+den.aspects.axebar.includes = [
+  (den.batteries.user-aspects { users = [ "yura" ]; })
+];
+```
+`den._.mutual-provider`：给每一个 `den.aspects.<user.name>` 预定特殊的子 `aspects`：`den.aspects.<user.name>._.to-hosts` 与 `den.aspects.<user.name>._.to-hosts`. 并且 `den.aspects.<user.name>._.to-hosts` 是该用户所在的所有主机的配置； `den.aspects.<user.name>._.<host.name>` 是该用户所在特定主机 `<host.name>` 的配置。
+
+**注意**：上面三个 `batteries` 是特殊的，特殊在它**不是** `aspect`，这与最开始说的矛盾了。这是 `den` 文档的问题，不是我应该解决的。实际上，它是一个 **`policy`**——一种配置规则，它可以放在 `aspects` 的 `includes` 里。如果 `den` 的配置规则涉及到的 `aspects` 的全集里存在 `policies`，那么这 `policies` 成为额外的配置规则。`policies` 本身的具体用法比较复杂，本笔记不谈。
 
 使用例：
 ```nix
