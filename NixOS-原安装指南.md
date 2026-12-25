@@ -1,6 +1,6 @@
 # 1 安装之前
 从[清华大学开源软件镜像站](https://mirrors.tuna.tsinghua.edu.cn/nixos-images/)或者其他镜像站下载合适的 Graphical 版本镜像。
-进入 Live 环境，选择 GNOME(LTS)，关闭默认弹出的安装程序。
+进入 Live 环境，选择 GNOME(LTS)，关闭默认弹出的安装程序。如果想图方便可以通过 nix-shell 命令运行 AI agent 来辅助安装。
 因为安装系统频繁用到`root`权限，每次打开终端时输入
 ```bash
 sudo su
